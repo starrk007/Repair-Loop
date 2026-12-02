@@ -15,17 +15,31 @@ export function ProfilePage() {
   });
 
   const [tienePerfilTecnico, setTienePerfilTecnico] = useState(false);
+  const [puedeRegistrarPerfilTecnico, setPuedeRegistrarPerfilTecnico] = useState(false);
+  const [cargandoPerfilTecnico, setCargandoPerfilTecnico] = useState(false);
+  const [perfilTecnicoCargadoPara, setPerfilTecnicoCargadoPara] = useState(null);
   const [mensajeEstado, setMensajeEstado] = useState('');
   const [avisoError, setAvisoError] = useState('');
   const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
+    let activo = true;
+
     const cargarDatosTecnico = async () => {
       if (datosPerfil?.rol !== 'tecnico') {
+        setTienePerfilTecnico(false);
+        setPuedeRegistrarPerfilTecnico(false);
+        setCargandoPerfilTecnico(false);
+        setPerfilTecnicoCargadoPara(null);
         return;
       }
+
+      const uidPerfil = datosPerfil.uid;
+      setPuedeRegistrarPerfilTecnico(false);
+      setCargandoPerfilTecnico(true);
       try {
         const perfilTec = await traerPerfilTecnico();
+        if (!activo) return;
         setFichaTaller({
           descripcion: perfilTec.descripcion || '',
           servicios: Array.isArray(perfilTec.servicios)
@@ -33,12 +47,22 @@ export function ProfilePage() {
             : '',
         });
         setTienePerfilTecnico(true);
-      } catch {
+        setPerfilTecnicoCargadoPara(uidPerfil);
+      } catch (fallo) {
+        if (!activo) return;
         setTienePerfilTecnico(false);
+        setPuedeRegistrarPerfilTecnico(fallo.status === 404);
+        setPerfilTecnicoCargadoPara(uidPerfil);
+      } finally {
+        if (activo) setCargandoPerfilTecnico(false);
       }
     };
 
     cargarDatosTecnico();
+
+    return () => {
+      activo = false;
+    };
   }, [datosPerfil?.rol]);
 
   const cambiarTaller = (evento) => {
@@ -110,7 +134,15 @@ export function ProfilePage() {
         )}
       </section>
 
-      {datosPerfil?.rol === 'tecnico' && (
+      {datosPerfil?.rol === 'tecnico' && perfilTecnicoCargadoPara !== datosPerfil.uid && (
+        <section className="panel-formulario">
+          <p>Consultando perfil profesional...</p>
+        </section>
+      )}
+
+      {datosPerfil?.rol === 'tecnico' &&
+        perfilTecnicoCargadoPara === datosPerfil.uid &&
+        !cargandoPerfilTecnico && (
         <section className="panel-formulario">
           <h2>Perfil profesional del técnico</h2>
           <form onSubmit={enviarTaller} className="formulario-bloque">
@@ -141,7 +173,7 @@ export function ProfilePage() {
               />
             </label>
 
-            {!tienePerfilTecnico && (
+            {!tienePerfilTecnico && puedeRegistrarPerfilTecnico && (
               <button type="submit" disabled={guardando}>
                 {guardando ? 'Guardando...' : 'Registrar perfil técnico'}
               </button>

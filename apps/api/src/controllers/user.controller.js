@@ -1,7 +1,10 @@
 import {
     crearPerfilUsuario,
-    obtenerPerfilUsuario
+    obtenerPerfilUsuario,
+    actualizarPerfilUsuario
 } from '../services/user.service.js';
+import { responderError } from '../errors/domain.error.js';
+import { validarPerfilUsuario } from '../validation/profile.validation.js';
 
 export async function crearPerfil(req, res) {
     const { nombre, rol } = req.body ?? {};
@@ -73,5 +76,18 @@ export async function obtenerPerfil(req, res) {
             success: false,
             error: 'No se pudo consultar el perfil.'
         });
+    }
+}
+
+export async function editarPerfil(req, res) {
+    try {
+        const cambios = validarPerfilUsuario(req.body);
+        const usuario = await actualizarPerfilUsuario(req.auth.uid, cambios);
+        if (!usuario) {
+            return res.status(404).json({ success: false, error: 'Todavía no tienes un perfil registrado.' });
+        }
+        return res.status(200).json({ success: true, data: usuario });
+    } catch (error) {
+        return responderError(res, error, 'Error al editar el perfil:');
     }
 }

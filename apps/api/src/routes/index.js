@@ -1,14 +1,14 @@
 import { Router } from 'express';
 import { obtenerSalud } from '../controllers/health.controller.js';
 import { obtenerUsuarioActual } from '../controllers/auth.controller.js';
-import { crearPerfil, obtenerPerfil } from '../controllers/user.controller.js';
+import { crearPerfil, obtenerPerfil, editarPerfil } from '../controllers/user.controller.js';
 import { registrarDispositivo, listarDispositivos, actualizarPrecioReemplazo } from '../controllers/device.controller.js';
 import { requerirAutenticacion } from '../middleware/auth.middleware.js';
 import { requerirRol } from '../middleware/role.middleware.js';
 import { registrarSolicitud, listarSolicitudes, listarSolicitudesAbiertas, consultarSolicitud, editarSolicitud, borrarSolicitud } from '../controllers/repair-request.controller.js';
-import { registrarPerfilTecnico, obtenerMiPerfilTecnico } from '../controllers/technician.controller.js';
+import { registrarPerfilTecnico, obtenerMiPerfilTecnico, editarPerfilTecnico } from '../controllers/technician.controller.js';
 import { registrarCotizacion, listarCotizacionesDeSolicitud, listarMisCotizaciones, consultarCotizacion } from '../controllers/quote.controller.js';
-import { aceptar, rechazar, listar, consultar, avanzar, consultarAhorro } from '../controllers/repair.controller.js';
+import { aceptar, rechazar, listar, consultar, avanzar, publicarAvance, consultarAhorro } from '../controllers/repair.controller.js';
 
 const router = Router();
 
@@ -18,6 +18,7 @@ router.get('/auth/me', requerirAutenticacion, obtenerUsuarioActual);
 
 router.post('/users/me', requerirAutenticacion, crearPerfil);
 router.get('/users/me', requerirAutenticacion, obtenerPerfil);
+router.patch('/users/me', requerirAutenticacion, editarPerfil);
 
 router.post('/devices', requerirAutenticacion, requerirRol('usuario'), registrarDispositivo);
 router.get('/devices', requerirAutenticacion, requerirRol('usuario'), listarDispositivos);
@@ -39,10 +40,12 @@ router.post('/quotes/:cotizacionId/reject', requerirAutenticacion, requerirRol('
 
 router.get('/repairs', requerirAutenticacion, requerirRol('usuario', 'tecnico'), listar);
 router.get('/repairs/:reparacionId', requerirAutenticacion, requerirRol('usuario', 'tecnico'), consultar);
+router.post('/repairs/:reparacionId/advances', requerirAutenticacion, requerirRol('tecnico'), publicarAvance);
 router.post('/repairs/:reparacionId/status', requerirAutenticacion, requerirRol('tecnico'), avanzar);
 router.get('/repairs/:reparacionId/savings', requerirAutenticacion, requerirRol('usuario', 'tecnico'), consultarAhorro);
 
 router.post('/technicians/me', requerirAutenticacion, requerirRol('tecnico'), registrarPerfilTecnico);
 router.get('/technicians/me', requerirAutenticacion, requerirRol('tecnico'), obtenerMiPerfilTecnico);
+router.patch('/technicians/me', requerirAutenticacion, requerirRol('tecnico'), editarPerfilTecnico);
 
 export default router;

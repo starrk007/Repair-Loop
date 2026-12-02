@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export function AuthPage() {
-  const { iniciarSesion, crearCuenta } = useAuth();
+  const { iniciarSesion, crearCuenta, cuentaFirebase, cargandoSesion } = useAuth();
   const navegar = useNavigate();
+
+  useEffect(() => {
+    if (!cargandoSesion && cuentaFirebase) {
+      navegar('/perfil', { replace: true });
+    }
+  }, [cargandoSesion, cuentaFirebase, navegar]);
 
   const [esRegistro, setEsRegistro] = useState(false);
   const [cajaDatos, setCajaDatos] = useState({

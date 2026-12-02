@@ -1,11 +1,12 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export function Navbar() {
   const { cuentaFirebase, datosPerfil, cerrarSesion } = useAuth();
+  const ubicacion = useLocation();
   const navegar = useNavigate();
 
-  if (!cuentaFirebase) {
+  if (!cuentaFirebase || ubicacion.pathname === '/acceso') {
     return null;
   }
 

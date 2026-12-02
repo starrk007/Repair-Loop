@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validarAvanceReparacion, siguienteEstadoReparacion } from '../src/validation/repair.validation.js';
+import { validarAvanceReparacion, validarObservacion, siguienteEstadoReparacion } from '../src/validation/repair.validation.js';
 import { calcularAhorro } from '../src/validation/savings.validation.js';
 import { validarPrecioReemplazo } from '../src/validation/money.validation.js';
 
@@ -15,6 +15,7 @@ test('solo permite transiciones lineales y observaciones válidas', () => {
     assert.throws(() => siguienteEstadoReparacion('asignada', 'finalizada'), /siguiente estado/);
     assert.throws(() => validarAvanceReparacion('cancelada', 'No aplica.'), /no es válido/);
     assert.throws(() => validarAvanceReparacion('en_reparacion', ''), /observación/);
+    assert.equal(validarObservacion('  Cambio de pieza realizado.  '), 'Cambio de pieza realizado.');
 });
 
 test('calcula ahorro positivo en centavos', () => {

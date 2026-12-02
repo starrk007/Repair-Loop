@@ -4,11 +4,12 @@ import {
     obtenerReparaciones,
     obtenerReparacion,
     avanzarReparacion,
+    publicarAvanceReparacion,
     obtenerAhorro
 } from '../services/repair.service.js';
 import { responderError } from '../errors/domain.error.js';
 import { identificadorValido } from '../validation/identifiers.js';
-import { validarAvanceReparacion } from '../validation/repair.validation.js';
+import { validarAvanceReparacion, validarObservacion } from '../validation/repair.validation.js';
 
 function validarId(res, valor, etiqueta) {
     if (!identificadorValido(valor)) {
@@ -70,6 +71,21 @@ export async function avanzar(req, res) {
         return res.status(200).json({ success: true, data: reparacion });
     } catch (error) {
         return responderError(res, error, 'Error al avanzar la reparación:');
+    }
+}
+
+export async function publicarAvance(req, res) {
+    if (!validarId(res, req.params.reparacionId, 'reparación')) return;
+    try {
+        const observacion = validarObservacion(req.body?.observacion);
+        const reparacion = await publicarAvanceReparacion(
+            req.params.reparacionId,
+            req.auth.uid,
+            observacion
+        );
+        return res.status(200).json({ success: true, data: reparacion });
+    } catch (error) {
+        return responderError(res, error, 'Error al publicar el avance:');
     }
 }
 

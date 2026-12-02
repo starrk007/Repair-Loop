@@ -20,7 +20,11 @@ export async function mandarPeticion(ruta, configuracion = {}) {
   const infoRespuesta = await respuesta.json().catch(() => ({}));
 
   if (!respuesta.ok || infoRespuesta.success === false) {
-    throw new Error(infoRespuesta.error || infoRespuesta.message || `Fallo ${respuesta.status} al conectar`);
+    const fallo = new Error(
+      infoRespuesta.error || infoRespuesta.message || `Fallo ${respuesta.status} al conectar`
+    );
+    fallo.status = respuesta.status;
+    throw fallo;
   }
 
   return infoRespuesta.data !== undefined ? infoRespuesta.data : infoRespuesta;
