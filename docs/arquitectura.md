@@ -43,25 +43,3 @@ La API usa Node.js y Express en `apps/api`.
 
 Las restricciones se aplican en el backend y no dependen únicamente de las rutas visibles del frontend.
 
-## Evidencias
-
-### Inicio de sesión
-![Inicio de sesión](../evidencias/R1/01-inicio-sesion.png)
-
-### Registro
-![Registro](../evidencias/R1/02-registro.png)
-
-### Perfil de usuario
-![Perfil de usuario](../evidencias/R1/03-perfil-usuario.png)
-
-### Perfil de técnico
-![Perfil de técnico](../evidencias/R1/04-perfil-tecnico.png)
-
-### Dispositivos
-![Dispositivos](../evidencias/R1/05-dispositivos.png)
-
-### Solicitudes del usuario
-![Solicitudes del usuario](../evidencias/R1/06-solicitudes-usuario.png)
-
-### Solicitudes del técnico
-![Solicitudes del técnico](../evidencias/R1/07-solicitudes-tecnico.png)

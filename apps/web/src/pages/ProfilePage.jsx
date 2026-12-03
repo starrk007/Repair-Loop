@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import {
   crearMiPerfil,
+  editarPerfilTecnico,
   guardarPerfilTecnico,
   traerPerfilTecnico,
 } from '../services/profileService';
@@ -13,6 +14,10 @@ export function ProfilePage() {
     descripcion: '',
     servicios: '',
   });
+  const [fichaTallerGuardada, setFichaTallerGuardada] = useState({
+    descripcion: '',
+    servicios: '',
+  });
 
   const [tienePerfilTecnico, setTienePerfilTecnico] = useState(false);
   const [puedeRegistrarPerfilTecnico, setPuedeRegistrarPerfilTecnico] = useState(false);
@@ -21,6 +26,7 @@ export function ProfilePage() {
   const [mensajeEstado, setMensajeEstado] = useState('');
   const [avisoError, setAvisoError] = useState('');
   const [guardando, setGuardando] = useState(false);
+  const [editandoPerfilTecnico, setEditandoPerfilTecnico] = useState(false);
 
   useEffect(() => {
     let activo = true;
@@ -40,13 +46,16 @@ export function ProfilePage() {
       try {
         const perfilTec = await traerPerfilTecnico();
         if (!activo) return;
-        setFichaTaller({
+        const fichaCargada = {
           descripcion: perfilTec.descripcion || '',
           servicios: Array.isArray(perfilTec.servicios)
             ? perfilTec.servicios.join(', ')
             : '',
-        });
+        };
+        setFichaTaller(fichaCargada);
+        setFichaTallerGuardada(fichaCargada);
         setTienePerfilTecnico(true);
+        setEditandoPerfilTecnico(false);
         setPerfilTecnicoCargadoPara(uidPerfil);
       } catch (fallo) {
         if (!activo) return;
@@ -63,7 +72,7 @@ export function ProfilePage() {
     return () => {
       activo = false;
     };
-  }, [datosPerfil?.rol]);
+  }, [datosPerfil?.rol, datosPerfil?.uid]);
 
   const cambiarTaller = (evento) => {
     const { name, value } = evento.target;
@@ -100,12 +109,23 @@ export function ProfilePage() {
         .map((item) => item.trim())
         .filter(Boolean);
 
-      await guardarPerfilTecnico({
+      const datosTecnico = {
         descripcion: fichaTaller.descripcion,
         servicios: listaServicios,
-      });
+      };
+
+      if (tienePerfilTecnico) {
+        await editarPerfilTecnico(datosTecnico);
+      } else {
+        await guardarPerfilTecnico(datosTecnico);
+      }
 
       setTienePerfilTecnico(true);
+      setFichaTallerGuardada({
+        descripcion: fichaTaller.descripcion.trim(),
+        servicios: listaServicios.join(', '),
+      });
+      setEditandoPerfilTecnico(false);
       setMensajeEstado('Perfil técnico guardado correctamente');
     } catch (fallo) {
       setAvisoError(fallo.message || 'No se pudo guardar el perfil técnico');
@@ -115,6 +135,13 @@ export function ProfilePage() {
   };
 
   const etiquetaRol = datosPerfil?.rol === 'tecnico' ? 'Técnico' : 'Cliente';
+
+  const cancelarEdicionTecnico = () => {
+    setFichaTaller(fichaTallerGuardada);
+    setEditandoPerfilTecnico(false);
+    setMensajeEstado('');
+    setAvisoError('');
+  };
 
   return (
     <main className="pagina-contenido">
@@ -156,7 +183,7 @@ export function ProfilePage() {
                 maxLength={1000}
                 rows={4}
                 required
-                disabled={tienePerfilTecnico}
+                disabled={tienePerfilTecnico && !editandoPerfilTecnico}
               />
             </label>
 
@@ -169,7 +196,7 @@ export function ProfilePage() {
                 onChange={cambiarTaller}
                 placeholder="Cambio de pantalla, Limpieza interna, Cambio de batería"
                 required
-                disabled={tienePerfilTecnico}
+                disabled={tienePerfilTecnico && !editandoPerfilTecnico}
               />
             </label>
 
@@ -177,6 +204,29 @@ export function ProfilePage() {
               <button type="submit" disabled={guardando}>
                 {guardando ? 'Guardando...' : 'Registrar perfil técnico'}
               </button>
+            )}
+            {tienePerfilTecnico && !editandoPerfilTecnico && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMensajeEstado('');
+                  setAvisoError('');
+                  setEditandoPerfilTecnico(true);
+                }}
+              >
+                Editar perfil técnico
+              </button>
+            )}
+
+            {tienePerfilTecnico && editandoPerfilTecnico && (
+              <div className="acciones-formulario">
+                <button type="submit" disabled={guardando}>
+                  {guardando ? 'Guardando...' : 'Guardar cambios'}
+                </button>
+                <button type="button" onClick={cancelarEdicionTecnico} disabled={guardando}>
+                  Cancelar
+                </button>
+              </div>
             )}
           </form>
         </section>

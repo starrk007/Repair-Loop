@@ -312,6 +312,12 @@ a:hover {
   margin-top: 1rem;
 }
 
+.acciones-formulario {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
 .bloque-tecnico {
   display: flex;
   flex-direction: column;

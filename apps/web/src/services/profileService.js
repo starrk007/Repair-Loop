@@ -21,3 +21,10 @@ export function guardarPerfilTecnico(datosTecnico) {
     body: JSON.stringify(datosTecnico),
   });
 }
+
+export function editarPerfilTecnico(datosTecnico) {
+  return mandarPeticion('/technicians/me', {
+    method: 'PATCH',
+    body: JSON.stringify(datosTecnico),
+  });
+}
