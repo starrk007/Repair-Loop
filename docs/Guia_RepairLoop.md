@@ -46,11 +46,9 @@ La interfaz consumirá la API. El backend validará identidad, permisos y reglas
 | `apps/api/src/services/` | Reglas de negocio y operaciones con Firestore |
 | `apps/api/src/middleware/` | Autenticación, permisos, validaciones y errores |
 | `apps/api/src/config/` | Configuración de Firebase y entorno |
-| `firebase/` | Reglas de seguridad e índices |
 | `apps/api/tests/` | Pruebas automatizadas del backend |
 | `docs/revisiones/` | `R1.md`, `R2.md` y `R3.md` |
 | `docs/` | Arquitectura, historias de usuario, modelo, API y manual |
-| `evidencias/` | Capturas o videos por entrega |
 | `README.md` | Descripción, instalación, ejecución, pruebas y URLs |
 | `apps/api/.env.example` | Variables del backend, sin secretos |
 | `.gitattributes` | Finales de línea compartidos entre Windows y Linux |

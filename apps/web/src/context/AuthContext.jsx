@@ -4,6 +4,8 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
+  browserSessionPersistence,
+  setPersistence,
   updateProfile,
 } from 'firebase/auth';
 import { auth } from '../config/firebase';
@@ -31,17 +33,38 @@ export function AuthProvider({ children }) {
   };
 
   useEffect(() => {
-    const escucharCambio = onAuthStateChanged(auth, async (usuario) => {
-      setCuentaFirebase(usuario);
-      if (usuario) {
-        await traerPerfil(usuario);
-      } else {
-        setDatosPerfil(null);
-      }
-      setCargandoSesion(false);
-    });
+    let activo = true;
+    let cancelarEscucha = () => {};
 
-    return () => escucharCambio();
+    const prepararSesion = async () => {
+      try {
+        await setPersistence(auth, browserSessionPersistence);
+      } catch {
+        // Firebase conserva la sesión disponible aunque el navegador no permita persistencia de sesión.
+      }
+
+      if (!activo) return;
+
+      cancelarEscucha = onAuthStateChanged(auth, async (usuario) => {
+        if (!activo) return;
+        setCargandoSesion(true);
+        setCuentaFirebase(usuario);
+        setDatosPerfil(null);
+        if (usuario) {
+          await traerPerfil(usuario);
+        } else {
+          setDatosPerfil(null);
+        }
+        if (activo) setCargandoSesion(false);
+      });
+    };
+
+    prepararSesion();
+
+    return () => {
+      activo = false;
+      cancelarEscucha();
+    };
   }, []);
 
   const crearCuenta = async ({ nombre, correo, clave, rol }) => {

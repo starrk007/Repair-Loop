@@ -238,6 +238,40 @@ export async function avanzarReparacion(reparacionId, tecnicoId, estado, observa
     return resultado;
 }
 
+export async function publicarAvanceReparacion(reparacionId, tecnicoId, observacion) {
+    const resultado = await db.runTransaction(async transaccion => {
+        const { referencia, documento } = await leerReparacionAutorizada(
+            reparacionId, tecnicoId, 'tecnico', transaccion
+        );
+        const reparacion = documento.data();
+        if (reparacion.estado !== 'en_reparacion') {
+            throw new DomainError(409, 'Solo puedes publicar avances mientras la reparación está en reparación.', 'ESTADO');
+        }
+
+        const solicitudRef = db.collection('solicitudesReparacion').doc(reparacion.solicitudId);
+        const solicitudDoc = await transaccion.get(solicitudRef);
+        if (!solicitudDoc.exists || solicitudDoc.data().reparacionId !== reparacionId ||
+            solicitudDoc.data().estado !== 'en_reparacion') {
+            throw new DomainError(409, 'La solicitud asociada no es coherente con la reparación.', 'ESTADO');
+        }
+
+        const evento = {
+            estado: 'en_reparacion',
+            responsableId: tecnicoId,
+            observacion,
+            fecha: Timestamp.now()
+        };
+        transaccion.update(referencia, {
+            historial: FieldValue.arrayUnion(evento),
+            fechaActualizacion: evento.fecha
+        });
+        return referencia.id;
+    });
+
+    const documento = await db.collection('reparaciones').doc(resultado).get();
+    return formatearReparacion(documento);
+}
+
 export async function obtenerAhorro(reparacionId, usuarioId, rol) {
     const { documento } = await leerReparacionAutorizada(reparacionId, usuarioId, rol);
     const reparacion = documento.data();

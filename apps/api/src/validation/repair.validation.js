@@ -9,10 +9,14 @@ export function validarAvanceReparacion(estado, observacion) {
     if (!Object.values(TRANSICIONES).includes(estado)) {
         throw new DomainError(422, 'El estado solicitado no es válido.', 'VALIDACION');
     }
+    return { estado, observacion: validarObservacion(observacion) };
+}
+
+export function validarObservacion(observacion) {
     if (typeof observacion !== 'string' || observacion.trim().length < 2 || observacion.trim().length > 500) {
         throw new DomainError(422, 'La observación debe tener entre 2 y 500 caracteres.', 'VALIDACION');
     }
-    return { estado, observacion: observacion.trim() };
+    return observacion.trim();
 }
 
 export function siguienteEstadoReparacion(estadoActual, estadoSolicitado) {

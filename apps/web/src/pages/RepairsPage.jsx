@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import {
   avanzarEstadoReparacion,
+  publicarAvanceReparacion,
   consultarAhorroReparacion,
   listarReparaciones,
 } from '../services/repairsService';
@@ -66,6 +67,24 @@ export function RepairsPage() {
       await cargarReparaciones();
     } catch (fallo) {
       setAvisoError(fallo.message || 'No se pudo actualizar el estado');
+    } finally {
+      setProcesando(false);
+    }
+  };
+
+  const registrarComentario = async (reparacionId) => {
+    setAvisoError('');
+    setMensajeEstado('');
+    setProcesando(true);
+
+    try {
+      const textoObs = observaciones[reparacionId] || '';
+      await publicarAvanceReparacion(reparacionId, textoObs);
+      setObservaciones((prev) => ({ ...prev, [reparacionId]: '' }));
+      setMensajeEstado('Avance publicado correctamente');
+      await cargarReparaciones();
+    } catch (fallo) {
+      setAvisoError(fallo.message || 'No se pudo publicar el avance');
     } finally {
       setProcesando(false);
     }
@@ -157,6 +176,15 @@ export function RepairsPage() {
                           }
                         />
                       </label>
+                      {rep.estado === 'en_reparacion' && (
+                        <button
+                          type="button"
+                          disabled={procesando}
+                          onClick={() => registrarComentario(rep.id)}
+                        >
+                          Publicar avance
+                        </button>
+                      )}
                       <button
                         type="button"
                         disabled={procesando}

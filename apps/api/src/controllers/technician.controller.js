@@ -1,4 +1,6 @@
-import { crearPerfilTecnico, obtenerPerfilTecnico } from '../services/technician.service.js';
+import { crearPerfilTecnico, obtenerPerfilTecnico, actualizarPerfilTecnico } from '../services/technician.service.js';
+import { responderError } from '../errors/domain.error.js';
+import { validarPerfilTecnico } from '../validation/profile.validation.js';
 
 export async function registrarPerfilTecnico(req, res) {
     const { descripcion, servicios } = req.body ?? {};
@@ -79,5 +81,18 @@ export async function obtenerMiPerfilTecnico(req, res) {
             success: false,
             error: 'No se pudo consultar el perfil técnico.'
         });
+    }
+}
+
+export async function editarPerfilTecnico(req, res) {
+    try {
+        const cambios = validarPerfilTecnico(req.body);
+        const perfil = await actualizarPerfilTecnico(req.auth.uid, cambios);
+        if (!perfil) {
+            return res.status(404).json({ success: false, error: 'Todavía no tienes un perfil de técnico registrado.' });
+        }
+        return res.status(200).json({ success: true, data: perfil });
+    } catch (error) {
+        return responderError(res, error, 'Error al editar el perfil técnico:');
     }
 }

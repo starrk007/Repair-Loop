@@ -27,7 +27,16 @@ export async function obtenerPerfilUsuario(uid) {
         uid: documento.id,
         nombre: usuario.nombre,
         correo: usuario.correo,
+        telefono: usuario.telefono ?? null,
         rol: usuario.rol,
         fechaCreacion: usuario.fechaCreacion?.toDate().toISOString() ?? null
     };
+}
+
+export async function actualizarPerfilUsuario(uid, cambios) {
+    const referenciaUsuario = db.collection('usuarios').doc(uid);
+    const documento = await referenciaUsuario.get();
+    if (!documento.exists) return null;
+    await referenciaUsuario.update(cambios);
+    return obtenerPerfilUsuario(uid);
 }
